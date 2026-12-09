@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-
-import '../models/product.dart';
-import 'detail_page.dart';
+import 'package:gadgetku_2010/models/product.dart';
+import 'package:gadgetku_2010/pages/detail_page.dart';
+import 'package:provider/provider.dart';
+import 'package:gadgetku_2010/providers/favorite_provider.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -60,6 +61,8 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final favoriteCount = context.watch<FavoriteProvider>().favoriteCount;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -67,10 +70,29 @@ class HomePage extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
+          // Tombol Search
           IconButton(
             onPressed: () {},
             icon: const Icon(Icons.search),
             tooltip: 'Pencarian',
+          ),
+
+          // Jumlah produk favorit
+          Padding(
+            padding: const EdgeInsets.only(right: 12, left: 4),
+            child: Center(
+              child: Badge(
+                label: Text('$favoriteCount'),
+                backgroundColor: const Color(0xFFB71C1C),
+                textColor: Colors.white,
+                isLabelVisible: favoriteCount > 0,
+                child: const Icon(
+                  Icons.favorite,
+                  color: Color(0xFF4A403C),
+                  size: 24,
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -175,6 +197,8 @@ class _ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isFavorite = context.watch<FavoriteProvider>().isFavorite(product.id);
+
     return Card(
       clipBehavior: Clip.antiAlias,
       elevation: 1,
@@ -184,17 +208,41 @@ class _ProductCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Bagian gambar produk dan tombol favorit
             Expanded(
-              child: Container(
-                width: double.infinity,
-                color: const Color(0xFFF1F5F9),
-                child: Icon(
-                  _categoryIcon,
-                  size: 58,
-                  color: const Color(0xFF2563EB),
-                ),
+              child: Stack(
+                children: [
+                  Container(
+                    width: double.infinity,
+                    color: const Color(0xFFF1F5F9),
+                    child: Icon(
+                      _categoryIcon,
+                      size: 58,
+                      color: const Color(0xFF2563EB),
+                    ),
+                  ),
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: IconButton.filledTonal(
+                      tooltip: isFavorite
+                          ? 'Hapus dari favorit'
+                          : 'Tambah ke favorit',
+                      onPressed: () {
+                        context.read<FavoriteProvider>().toggleFavorite(
+                          product.id,
+                        );
+                      },
+                      icon: Icon(
+                        isFavorite ? Icons.favorite : Icons.favorite_border,
+                        color: isFavorite ? Colors.red : null,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
+            // Bagian informasi produk
             Padding(
               padding: const EdgeInsets.all(12),
               child: Column(

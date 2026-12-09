@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
-
-import 'pages/home_page.dart';
+import 'package:gadgetku_2010/pages/home_page.dart';
+import 'package:provider/provider.dart';
+import 'package:gadgetku_2010/providers/favorite_provider.dart';
 
 void main() {
-  runApp(const GadgetKuApp());
+  runApp(
+    MultiProvider(
+      providers: [ChangeNotifierProvider(create: (_) => FavoriteProvider())],
+      child: const GadgetKuApp(),
+    ),
+  );
 }
 
 class GadgetKuApp extends StatelessWidget {

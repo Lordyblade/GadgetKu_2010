@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-
-import '../models/product.dart';
+import 'package:gadgetku_2010/models/product.dart';
+import 'package:provider/provider.dart';
+import 'package:gadgetku_2010/providers/favorite_provider.dart';
 
 class DetailPage extends StatelessWidget {
   final Product product;
@@ -9,8 +10,26 @@ class DetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isFavorite = context.watch<FavoriteProvider>().isFavorite(product.id);
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail Produk')),
+      // AppBar dengan tombol favorit
+      appBar: AppBar(
+        title: const Text('Detail Produk'),
+        actions: [
+          IconButton(
+            tooltip: isFavorite ? 'Hapus dari favorit' : 'Tambah ke favorit',
+            onPressed: () {
+              context.read<FavoriteProvider>().toggleFavorite(product.id);
+            },
+            icon: Icon(
+              isFavorite ? Icons.favorite : Icons.favorite_border,
+              color: isFavorite ? Colors.red : null,
+            ),
+          ),
+        ],
+      ),
+      // Konten halaman detail
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
