@@ -4,9 +4,17 @@ import 'package:gadgetku_2010/pages/detail_page.dart';
 import 'package:provider/provider.dart';
 import 'package:gadgetku_2010/providers/favorite_provider.dart';
 import 'package:gadgetku_2010/providers/product_provider.dart';
+import 'package:gadgetku_2010/widgets/product_image.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  bool _isGridView = true;
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +29,17 @@ class HomePage extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
+          // Tombol ubah tampilan Grid/List
+          IconButton(
+            onPressed: () {
+              setState(() {
+                _isGridView = !_isGridView;
+              });
+            },
+            icon: Icon(_isGridView ? Icons.view_list : Icons.grid_view),
+            tooltip: _isGridView ? 'Tampilan List' : 'Tampilan Grid',
+          ),
+
           // Tombol Search
           IconButton(
             onPressed: () {},
@@ -154,29 +173,48 @@ class HomePage extends StatelessWidget {
             else
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-                sliver: SliverGrid(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    childAspectRatio: 0.72,
-                  ),
-                  delegate: SliverChildBuilderDelegate((context, index) {
-                    final product = productProvider.products[index];
+                sliver: _isGridView
+                    ? SliverGrid(
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 12,
+                              mainAxisSpacing: 12,
+                              childAspectRatio: 0.72,
+                            ),
+                        delegate: SliverChildBuilderDelegate((context, index) {
+                          final product = productProvider.products[index];
 
-                    return _ProductCard(
-                      product: product,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => DetailPage(product: product),
-                          ),
-                        );
-                      },
-                    );
-                  }, childCount: productProvider.products.length),
-                ),
+                          return _ProductCard(
+                            product: product,
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => DetailPage(product: product),
+                                ),
+                              );
+                            },
+                          );
+                        }, childCount: productProvider.products.length),
+                      )
+                    : SliverList(
+                        delegate: SliverChildBuilderDelegate((context, index) {
+                          final product = productProvider.products[index];
+
+                          return _ProductListCard(
+                            product: product,
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => DetailPage(product: product),
+                                ),
+                              );
+                            },
+                          );
+                        }, childCount: productProvider.products.length),
+                      ),
               ),
           ],
         ),
@@ -222,17 +260,14 @@ class _ProductCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Container(
-                    width: double.infinity,
-                    color: const Color(0xFFF1F5F9),
-                    child: Center(
-                      child: Icon(
-                        _categoryIcon,
-                        size: 58,
-                        color: const Color(0xFF2563EB),
-                      ),
-                    ),
+                  // Gambar produk
+                  ProductImage(
+                    imageUrl: product.thumbnail,
+                    fallbackIcon: _categoryIcon,
+                    fit: BoxFit.contain,
                   ),
+
+                  // Tombol favorit
                   Positioned(
                     top: 4,
                     right: 4,
@@ -301,6 +336,123 @@ class _ProductCard extends StatelessWidget {
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProductListCard extends StatelessWidget {
+  final Product product;
+  final VoidCallback onTap;
+
+  const _ProductListCard({required this.product, required this.onTap});
+
+  IconData get _categoryIcon {
+    switch (product.category) {
+      case 'smartphones':
+        return Icons.smartphone;
+      case 'laptops':
+        return Icons.laptop;
+      case 'tablets':
+        return Icons.tablet;
+      default:
+        return Icons.headphones;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isFavorite = context.watch<FavoriteProvider>().isFavorite(product.id);
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      elevation: 1,
+      color: Colors.white,
+      margin: const EdgeInsets.only(bottom: 12),
+      child: InkWell(
+        onTap: onTap,
+        child: Row(
+          children: [
+            // Gambar produk
+            SizedBox(
+              width: 116,
+              height: 136,
+              child: ProductImage(
+                imageUrl: product.thumbnail,
+                fallbackIcon: _categoryIcon,
+                fit: BoxFit.contain,
+              ),
+            ),
+
+            // Informasi produk
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      product.category.toUpperCase(),
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: Color(0xFF64748B),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      product.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '\$${product.price.toStringAsFixed(2)}',
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF2563EB),
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Row(
+                      children: [
+                        const Icon(Icons.star, color: Colors.amber, size: 16),
+                        const SizedBox(width: 4),
+                        Text(
+                          product.rating.toStringAsFixed(1),
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Tombol favorit
+            IconButton.filledTonal(
+              tooltip: isFavorite ? 'Hapus dari favorit' : 'Tambah ke favorit',
+              onPressed: () {
+                context.read<FavoriteProvider>().toggleFavorite(product.id);
+              },
+              icon: Icon(
+                isFavorite ? Icons.favorite : Icons.favorite_border,
+                color: isFavorite ? Colors.red : null,
+              ),
+            ),
+
+            const SizedBox(width: 4),
           ],
         ),
       ),

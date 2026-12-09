@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gadgetku_2010/models/product.dart';
 import 'package:provider/provider.dart';
 import 'package:gadgetku_2010/providers/favorite_provider.dart';
+import 'package:gadgetku_2010/widgets/product_image.dart';
 
 class DetailPage extends StatelessWidget {
   final Product product;
@@ -29,24 +30,24 @@ class DetailPage extends StatelessWidget {
           ),
         ],
       ),
+
       // Konten halaman detail
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Area gambar sementara
-            Container(
-              width: double.infinity,
-              height: 240,
-              decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Icon(
-                _categoryIcon,
-                size: 100,
-                color: const Color(0xFF2563EB),
+            // Area gambar
+            ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: SizedBox(
+                width: double.infinity,
+                height: 240,
+                child: ProductImage(
+                  imageUrl: product.thumbnail,
+                  fallbackIcon: _categoryIcon,
+                  fit: BoxFit.contain,
+                ),
               ),
             ),
 
