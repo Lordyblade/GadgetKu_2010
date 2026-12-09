@@ -2,11 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:gadgetku_2010/pages/home_page.dart';
 import 'package:provider/provider.dart';
 import 'package:gadgetku_2010/providers/favorite_provider.dart';
+import 'package:gadgetku_2010/providers/product_provider.dart';
 
 void main() {
   runApp(
     MultiProvider(
-      providers: [ChangeNotifierProvider(create: (_) => FavoriteProvider())],
+      providers: [
+        ChangeNotifierProvider(create: (_) => FavoriteProvider()),
+        ChangeNotifierProvider(
+          create: (_) => ProductProvider()..loadProducts(),
+        ),
+      ],
       child: const GadgetKuApp(),
     ),
   );

@@ -3,64 +3,15 @@ import 'package:gadgetku_2010/models/product.dart';
 import 'package:gadgetku_2010/pages/detail_page.dart';
 import 'package:provider/provider.dart';
 import 'package:gadgetku_2010/providers/favorite_provider.dart';
+import 'package:gadgetku_2010/providers/product_provider.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
-  // Data sementara untuk menguji tampilan dan navigasi.
-  // Nantinya akan diganti dengan data dari DummyJSON API.
-  static const List<Product> _products = [
-    Product(
-      id: 1,
-      title: 'Contoh Smartphone',
-      description:
-          'Contoh data produk smartphone untuk pengembangan awal aplikasi.',
-      category: 'smartphones',
-      price: 199.99,
-      discountPercentage: 10,
-      rating: 4.5,
-      stock: 20,
-      brand: 'Demo Brand',
-    ),
-    Product(
-      id: 2,
-      title: 'Contoh Laptop',
-      description:
-          'Contoh data produk laptop untuk pengembangan awal aplikasi.',
-      category: 'laptops',
-      price: 599.99,
-      discountPercentage: 5,
-      rating: 4.3,
-      stock: 15,
-      brand: 'Demo Brand',
-    ),
-    Product(
-      id: 3,
-      title: 'Contoh Tablet',
-      description:
-          'Contoh data produk tablet untuk pengembangan awal aplikasi.',
-      category: 'tablets',
-      price: 299.99,
-      discountPercentage: 8,
-      rating: 4.2,
-      stock: 12,
-      brand: 'Demo Brand',
-    ),
-    Product(
-      id: 4,
-      title: 'Contoh Aksesori',
-      description: 'Contoh data produk aksesori gadget untuk pengembangan awal aplikasi.',
-      category: 'mobile-accessories',
-      price: 49.99,
-      discountPercentage: 0,
-      rating: 4.0,
-      stock: 30,
-      brand: 'Demo Brand',
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final productProvider = context.watch<ProductProvider>();
+
     final favoriteCount = context.watch<FavoriteProvider>().favoriteCount;
 
     return Scaffold(
@@ -96,79 +47,137 @@ class HomePage extends StatelessWidget {
           ),
         ],
       ),
+      // Bagian utama halaman
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Banner aplikasi
-            Container(
-              width: double.infinity,
-              margin: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Explore Your Gadgets',
-                    style: TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF1E40AF),
+        child: CustomScrollView(
+          slivers: [
+            // Banner Hero
+            SliverToBoxAdapter(
+              child: Container(
+                width: double.infinity,
+                margin: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEFF6FF),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Explore Your Gadgets',
+                      style: TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1E40AF),
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Temukan berbagai perangkat elektronik '
-                    'sesuai kebutuhanmu.',
-                    style: TextStyle(color: Color(0xFF475569), height: 1.4),
-                  ),
-                ],
+                    SizedBox(height: 8),
+                    Text(
+                      'Temukan berbagai perangkat elektronik '
+                      'sesuai kebutuhanmu.',
+                      style: TextStyle(color: Color(0xFF475569), height: 1.4),
+                    ),
+                  ],
+                ),
               ),
             ),
 
             // Judul katalog
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                'Jelajahi Produk',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            // Daftar produk
-            Expanded(
-              child: GridView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-                itemCount: _products.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                  childAspectRatio: 0.72,
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  'Jelajahi Produk',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
-                itemBuilder: (context, index) {
-                  final product = _products[index];
-
-                  return _ProductCard(
-                    product: product,
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => DetailPage(product: product),
-                        ),
-                      );
-                    },
-                  );
-                },
               ),
             ),
+
+            // Jarak antara judul dan produk
+            const SliverToBoxAdapter(child: SizedBox(height: 12)),
+
+            // Kondisi loading
+            if (productProvider.isLoading)
+              const SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(child: CircularProgressIndicator()),
+              )
+            // Kondisi error
+            else if (productProvider.hasError)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.wifi_off_rounded,
+                          size: 56,
+                          color: Colors.blueGrey,
+                        ),
+                        const SizedBox(height: 16),
+                        const Text(
+                          'Tidak dapat memuat produk',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          productProvider.errorMessage ?? 'Terjadi kesalahan.',
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 20),
+                        ElevatedButton.icon(
+                          onPressed: () {
+                            context.read<ProductProvider>().loadProducts();
+                          },
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Coba Lagi'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              )
+            // Kondisi data kosong
+            else if (productProvider.isEmpty)
+              const SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(child: Text('Belum ada produk tersedia.')),
+              )
+            // Kondisi data berhasil dimuat
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                sliver: SliverGrid(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: 0.72,
+                  ),
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final product = productProvider.products[index];
+
+                    return _ProductCard(
+                      product: product,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => DetailPage(product: product),
+                          ),
+                        );
+                      },
+                    );
+                  }, childCount: productProvider.products.length),
+                ),
+              ),
           ],
         ),
       ),
@@ -211,14 +220,17 @@ class _ProductCard extends StatelessWidget {
             // Bagian gambar produk dan tombol favorit
             Expanded(
               child: Stack(
+                fit: StackFit.expand,
                 children: [
                   Container(
                     width: double.infinity,
                     color: const Color(0xFFF1F5F9),
-                    child: Icon(
-                      _categoryIcon,
-                      size: 58,
-                      color: const Color(0xFF2563EB),
+                    child: Center(
+                      child: Icon(
+                        _categoryIcon,
+                        size: 58,
+                        color: const Color(0xFF2563EB),
+                      ),
                     ),
                   ),
                   Positioned(
