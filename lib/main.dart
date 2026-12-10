@@ -3,8 +3,14 @@ import 'package:gadgetku_2010/pages/home_page.dart';
 import 'package:provider/provider.dart';
 import 'package:gadgetku_2010/providers/favorite_provider.dart';
 import 'package:gadgetku_2010/providers/product_provider.dart';
+import 'package:gadgetku_2010/database/favorite_database.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Inisialisasi database SQLite
+  await FavoriteDatabase.instance.database;
+
   runApp(
     MultiProvider(
       providers: [
