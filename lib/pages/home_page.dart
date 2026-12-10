@@ -6,6 +6,7 @@ import 'package:gadgetku_2010/providers/favorite_provider.dart';
 import 'package:gadgetku_2010/providers/product_provider.dart';
 import 'package:gadgetku_2010/widgets/product_image.dart';
 import 'package:gadgetku_2010/pages/favorites_page.dart';
+import 'package:gadgetku_2010/providers/settings_provider.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -15,13 +16,14 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  bool _isGridView = true;
-
   @override
   Widget build(BuildContext context) {
     final productProvider = context.watch<ProductProvider>();
 
     final favoriteCount = context.watch<FavoriteProvider>().favoriteCount;
+
+    final settingsProvider = context.watch<SettingsProvider>();
+    final isGridView = settingsProvider.isGridView;
 
     return Scaffold(
       appBar: AppBar(
@@ -33,12 +35,10 @@ class _HomePageState extends State<HomePage> {
           // Tombol ubah tampilan Grid/List
           IconButton(
             onPressed: () {
-              setState(() {
-                _isGridView = !_isGridView;
-              });
+              context.read<SettingsProvider>().toggleView();
             },
-            icon: Icon(_isGridView ? Icons.view_list : Icons.grid_view),
-            tooltip: _isGridView ? 'Tampilan List' : 'Tampilan Grid',
+            icon: Icon(isGridView ? Icons.view_list : Icons.grid_view),
+            tooltip: isGridView ? 'Tampilan List' : 'Tampilan Grid',
           ),
 
           // Tombol Search
@@ -183,7 +183,7 @@ class _HomePageState extends State<HomePage> {
             else
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-                sliver: _isGridView
+                sliver: isGridView
                     ? SliverGrid(
                         gridDelegate:
                             const SliverGridDelegateWithFixedCrossAxisCount(

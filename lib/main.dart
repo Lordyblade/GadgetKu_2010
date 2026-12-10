@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:gadgetku_2010/providers/favorite_provider.dart';
 import 'package:gadgetku_2010/providers/product_provider.dart';
 import 'package:gadgetku_2010/database/favorite_database.dart';
+import 'package:gadgetku_2010/providers/settings_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,6 +20,9 @@ Future<void> main() async {
         ),
         ChangeNotifierProvider(
           create: (_) => ProductProvider()..loadProducts(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => SettingsProvider()..loadSettings(),
         ),
       ],
       child: const GadgetKuApp(),

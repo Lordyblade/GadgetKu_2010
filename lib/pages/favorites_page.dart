@@ -22,7 +22,7 @@ class FavoritesPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Favorit Saya',
+          'Favorit ',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
