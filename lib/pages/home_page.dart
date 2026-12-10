@@ -17,9 +17,23 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  final TextEditingController _searchController = TextEditingController();
+
+  final FocusNode _searchFocusNode = FocusNode();
+  bool _isSearchVisible = false;
+  bool _isSortVisible = false;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchFocusNode.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final productProvider = context.watch<ProductProvider>();
+    final products = productProvider.filteredProducts;
 
     final favoriteCount = context.watch<FavoriteProvider>().favoriteCount;
 
@@ -46,9 +60,31 @@ class _HomePageState extends State<HomePage> {
 
           // Tombol Search
           IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.search),
-            tooltip: 'Pencarian',
+            onPressed: () {
+              final shouldShowSearch = !_isSearchVisible;
+
+              // Jika pencarian ditutup, kosongkan kata pencarian
+              if (!shouldShowSearch) {
+                _searchController.clear();
+                context.read<ProductProvider>().setSearchQuery('');
+                _searchFocusNode.unfocus();
+              }
+
+              setState(() {
+                _isSearchVisible = shouldShowSearch;
+              });
+
+              // Fokus otomatis ke kolom pencarian
+              if (shouldShowSearch) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) {
+                    _searchFocusNode.requestFocus();
+                  }
+                });
+              }
+            },
+            icon: Icon(_isSearchVisible ? Icons.close : Icons.search),
+            tooltip: _isSearchVisible ? 'Tutup Pencarian' : 'Pencarian',
           ),
 
           // Tombol Pengaturan
@@ -63,7 +99,7 @@ class _HomePageState extends State<HomePage> {
             tooltip: 'Pengaturan',
           ),
 
-          // Tombol menuju halaman Favorit (tampilan tetap seperti semula)
+          // Tombol menuju halaman Favorit
           Padding(
             padding: const EdgeInsets.only(right: 12, left: 4),
             child: Center(
@@ -80,11 +116,7 @@ class _HomePageState extends State<HomePage> {
                   backgroundColor: const Color(0xFFB71C1C),
                   textColor: Colors.white,
                   isLabelVisible: favoriteCount > 0,
-                  child: const Icon(
-                    Icons.favorite,
-                    color: Color(0xFF4A403C),
-                    size: 24,
-                  ),
+                  child: const Icon(Icons.favorite),
                 ),
               ),
             ),
@@ -141,8 +173,217 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
 
-            // Jarak antara judul dan produk
-            const SliverToBoxAdapter(child: SizedBox(height: 12)),
+            // Pencarian, kategori, dan sorting
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Kolom pencarian hanya muncul ketika ikon Search ditekan
+                    if (_isSearchVisible) ...[
+                      TextField(
+                        controller: _searchController,
+                        focusNode: _searchFocusNode,
+                        onChanged: (value) {
+                          context.read<ProductProvider>().setSearchQuery(value);
+                        },
+                        decoration: InputDecoration(
+                          hintText: 'Cari nama produk...',
+                          prefixIcon: const Icon(Icons.search),
+                          suffixIcon: _searchController.text.isNotEmpty
+                              ? IconButton(
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    context
+                                        .read<ProductProvider>()
+                                        .setSearchQuery('');
+                                  },
+                                  icon: const Icon(Icons.close),
+                                  tooltip: 'Hapus pencarian',
+                                )
+                              : null,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 8,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+
+                    // Judul kategori dan tombol sorting
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Kategori',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+
+                        // Tombol menampilkan atau menyembunyikan sorting
+                        IconButton(
+                          tooltip: _isSortVisible
+                              ? 'Sembunyikan pengurutan'
+                              : 'Pengurutan produk',
+                          onPressed: () {
+                            setState(() {
+                              _isSortVisible = !_isSortVisible;
+                            });
+                          },
+                          icon: Icon(
+                            _isSortVisible ? Icons.expand_less : Icons.tune,
+                            color:
+                                productProvider.sortOption !=
+                                    ProductSortOption.none
+                                ? colorScheme.primary
+                                : null,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 2),
+
+                    // Filter kategori tetap selalu terlihat
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          ChoiceChip(
+                            label: const Text('ALL'),
+                            selected: productProvider.selectedCategory == null,
+                            onSelected: (_) {
+                              context.read<ProductProvider>().setCategory(null);
+                            },
+                          ),
+
+                          const SizedBox(width: 8),
+
+                          ...productProvider.categories.map((category) {
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                label: Text(
+                                  category.replaceAll('-', ' ').toUpperCase(),
+                                ),
+                                selected:
+                                    productProvider.selectedCategory ==
+                                    category,
+                                onSelected: (_) {
+                                  context.read<ProductProvider>().setCategory(
+                                    category,
+                                  );
+                                },
+                              ),
+                            );
+                          }),
+                        ],
+                      ),
+                    ),
+
+                    // Dropdown sorting hanya muncul ketika ikon filter ditekan
+                    if (_isSortVisible) ...[
+                      const SizedBox(height: 19),
+
+                      Row(
+                        children: [
+                          Expanded(
+                            child: DropdownButtonFormField<ProductSortOption>(
+                              dropdownColor: colorScheme.surface,
+                              initialValue: productProvider.sortOption,
+                              isExpanded: true,
+                              iconSize: 18,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: colorScheme.onSurface,
+                              ),
+                              menuMaxHeight: 200,
+                              decoration: const InputDecoration(
+                                labelText: 'Urutkan produk',
+                                border: OutlineInputBorder(),
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 8,
+                                ),
+                              ),
+                              items: [
+                                DropdownMenuItem(
+                                  value: ProductSortOption.none,
+                                  child: Text(
+                                    'Default',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: colorScheme.onSurface,
+                                    ),
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: ProductSortOption.priceLowToHigh,
+                                  child: Text(
+                                    'Harga terendah',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: colorScheme.onSurface,
+                                    ),
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: ProductSortOption.priceHighToLow,
+                                  child: Text(
+                                    'Harga tertinggi',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: colorScheme.onSurface,
+                                    ),
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: ProductSortOption.ratingHighToLow,
+                                  child: Text(
+                                    'Rating tertinggi',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: colorScheme.onSurface,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              onChanged: (option) {
+                                if (option != null) {
+                                  context.read<ProductProvider>().setSortOption(
+                                    option,
+                                  );
+                                }
+                              },
+                            ),
+                          ),
+
+                          const SizedBox(width: 8),
+
+                          // Tombol reset filter
+                          IconButton(
+                            tooltip: 'Reset pencarian dan filter',
+                            onPressed: () {
+                              _searchController.clear();
+                              context.read<ProductProvider>().clearFilters();
+                            },
+                            icon: const Icon(Icons.filter_alt_off),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+
+            const SliverToBoxAdapter(child: SizedBox(height: 4)),
 
             // Kondisi loading
             if (productProvider.isLoading)
@@ -197,6 +438,48 @@ class _HomePageState extends State<HomePage> {
                 hasScrollBody: false,
                 child: Center(child: Text('Belum ada produk tersedia.')),
               )
+            // Kondisi hasil pencarian atau filter kosong
+            else if (productProvider.hasNoFilteredResults)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.search_off_rounded,
+                          size: 56,
+                          color: Colors.blueGrey,
+                        ),
+                        const SizedBox(height: 16),
+                        const Text(
+                          'Produk tidak ditemukan',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Coba gunakan kata kunci atau kategori lain.',
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 16),
+                        OutlinedButton.icon(
+                          onPressed: () {
+                            _searchController.clear();
+                            context.read<ProductProvider>().clearFilters();
+                          },
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Reset Filter'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              )
             // Kondisi data berhasil dimuat
             else
               SliverPadding(
@@ -211,7 +494,7 @@ class _HomePageState extends State<HomePage> {
                               childAspectRatio: 0.72,
                             ),
                         delegate: SliverChildBuilderDelegate((context, index) {
-                          final product = productProvider.products[index];
+                          final product = products[index];
 
                           return _ProductCard(
                             product: product,
@@ -224,11 +507,11 @@ class _HomePageState extends State<HomePage> {
                               );
                             },
                           );
-                        }, childCount: productProvider.products.length),
+                        }, childCount: products.length),
                       )
                     : SliverList(
                         delegate: SliverChildBuilderDelegate((context, index) {
-                          final product = productProvider.products[index];
+                          final product = products[index];
 
                           return _ProductListCard(
                             product: product,
@@ -241,7 +524,7 @@ class _HomePageState extends State<HomePage> {
                               );
                             },
                           );
-                        }, childCount: productProvider.products.length),
+                        }, childCount: products.length),
                       ),
               ),
           ],
@@ -325,7 +608,7 @@ class _ProductCard extends StatelessWidget {
                   Text(
                     product.category.toUpperCase(),
                     style: const TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       color: Color(0xFF64748B),
                       fontWeight: FontWeight.w600,
                     ),
@@ -336,7 +619,7 @@ class _ProductCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 14,
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -344,7 +627,7 @@ class _ProductCard extends StatelessWidget {
                   Text(
                     '\$${product.price.toStringAsFixed(2)}',
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF2563EB),
                     ),
@@ -352,11 +635,11 @@ class _ProductCard extends StatelessWidget {
                   const SizedBox(height: 5),
                   Row(
                     children: [
-                      const Icon(Icons.star, color: Colors.amber, size: 16),
+                      const Icon(Icons.star, color: Colors.amber, size: 14),
                       const SizedBox(width: 4),
                       Text(
                         product.rating.toStringAsFixed(1),
-                        style: const TextStyle(fontSize: 12),
+                        style: const TextStyle(fontSize: 13),
                       ),
                     ],
                   ),
@@ -404,7 +687,7 @@ class _ProductListCard extends StatelessWidget {
             // Gambar produk
             SizedBox(
               width: 116,
-              height: 136,
+              height: 129,
               child: ProductImage(
                 imageUrl: product.thumbnail,
                 fallbackIcon: _categoryIcon,
@@ -428,7 +711,7 @@ class _ProductListCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 10,
                         color: Color(0xFF64748B),
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     const SizedBox(height: 5),
@@ -441,11 +724,11 @@ class _ProductListCard extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     Text(
                       '\$${product.price.toStringAsFixed(2)}',
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF2563EB),
                       ),
@@ -453,11 +736,11 @@ class _ProductListCard extends StatelessWidget {
                     const SizedBox(height: 5),
                     Row(
                       children: [
-                        const Icon(Icons.star, color: Colors.amber, size: 16),
+                        const Icon(Icons.star, color: Colors.amber, size: 12),
                         const SizedBox(width: 4),
                         Text(
                           product.rating.toStringAsFixed(1),
-                          style: const TextStyle(fontSize: 12),
+                          style: const TextStyle(fontSize: 13),
                         ),
                       ],
                     ),

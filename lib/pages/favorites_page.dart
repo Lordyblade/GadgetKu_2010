@@ -177,6 +177,7 @@ class _FavoriteProductCard extends StatelessWidget {
                   horizontal: 10,
                   vertical: 8,
                 ),
+                // Informasi produk
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -190,6 +191,7 @@ class _FavoriteProductCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 5),
+                    // Judul produk
                     Text(
                       product.title,
                       maxLines: 2,
@@ -200,6 +202,7 @@ class _FavoriteProductCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
+                    // harga
                     Text(
                       '\$${product.price.toStringAsFixed(2)}',
                       style: const TextStyle(
@@ -209,6 +212,7 @@ class _FavoriteProductCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 5),
+                    // rating
                     Row(
                       children: [
                         const Icon(Icons.star, color: Colors.amber, size: 16),
