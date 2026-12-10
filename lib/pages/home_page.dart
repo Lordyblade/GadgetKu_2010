@@ -7,6 +7,7 @@ import 'package:gadgetku_2010/providers/product_provider.dart';
 import 'package:gadgetku_2010/widgets/product_image.dart';
 import 'package:gadgetku_2010/pages/favorites_page.dart';
 import 'package:gadgetku_2010/providers/settings_provider.dart';
+import 'package:gadgetku_2010/pages/settings_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -25,10 +26,12 @@ class _HomePageState extends State<HomePage> {
     final settingsProvider = context.watch<SettingsProvider>();
     final isGridView = settingsProvider.isGridView;
 
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Gadgetku 2010',
+          'GadgetKu',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
@@ -46,6 +49,18 @@ class _HomePageState extends State<HomePage> {
             onPressed: () {},
             icon: const Icon(Icons.search),
             tooltip: 'Pencarian',
+          ),
+
+          // Tombol Pengaturan
+          IconButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const SettingsPage()),
+              );
+            },
+            icon: const Icon(Icons.settings_rounded),
+            tooltip: 'Pengaturan',
           ),
 
           // Tombol menuju halaman Favorit (tampilan tetap seperti semula)
@@ -87,10 +102,10 @@ class _HomePageState extends State<HomePage> {
                 margin: const EdgeInsets.fromLTRB(16, 8, 16, 20),
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
+                  color: colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: const Column(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
@@ -98,14 +113,17 @@ class _HomePageState extends State<HomePage> {
                       style: TextStyle(
                         fontSize: 21,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1E40AF),
+                        color: colorScheme.onPrimaryContainer,
                       ),
                     ),
                     SizedBox(height: 8),
                     Text(
                       'Temukan berbagai perangkat elektronik '
                       'sesuai kebutuhanmu.',
-                      style: TextStyle(color: Color(0xFF475569), height: 1.4),
+                      style: TextStyle(
+                        color: colorScheme.onPrimaryContainer,
+                        height: 1.4,
+                      ),
                     ),
                   ],
                 ),
@@ -259,7 +277,6 @@ class _ProductCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       elevation: 1,
-      color: Colors.white,
       child: InkWell(
         onTap: onTap,
         child: Column(
@@ -379,7 +396,6 @@ class _ProductListCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       elevation: 1,
-      color: Colors.white,
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
         onTap: onTap,

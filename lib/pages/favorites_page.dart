@@ -22,7 +22,7 @@ class FavoritesPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Favorit ',
+          'Favorit Saya',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
@@ -149,7 +149,6 @@ class _FavoriteProductCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       elevation: 1,
-      color: Colors.white,
       margin: EdgeInsets.zero,
       child: InkWell(
         onTap: () {

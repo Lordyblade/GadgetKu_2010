@@ -5,6 +5,7 @@ class ProductImage extends StatelessWidget {
   final IconData fallbackIcon;
   final BoxFit fit;
 
+  // Konstruktor untuk widget ProductImage
   const ProductImage({
     super.key,
     required this.imageUrl,
@@ -12,22 +13,29 @@ class ProductImage extends StatelessWidget {
     this.fit = BoxFit.contain,
   });
 
-  Widget _buildFallback() {
+  // Membuat widget fallback ketika gambar tidak tersedia
+  Widget _buildFallback(Color backgroundColor, Color iconColor) {
     return Container(
-      color: const Color(0xFFF1F5F9),
+      color: backgroundColor,
       alignment: Alignment.center,
-      child: Icon(fallbackIcon, size: 58, color: const Color(0xFF2563EB)),
+      child: Icon(fallbackIcon, size: 58, color: iconColor),
     );
   }
 
+  // Membangun widget gambar produk
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    final backgroundColor = colorScheme.surfaceContainerHighest;
+    final iconColor = colorScheme.primary;
+
     if (imageUrl == null || imageUrl!.trim().isEmpty) {
-      return _buildFallback();
+      return _buildFallback(backgroundColor, iconColor);
     }
 
     return Container(
-      color: const Color(0xFFF1F5F9),
+      color: backgroundColor,
       alignment: Alignment.center,
       child: Image.network(
         imageUrl!,
@@ -35,9 +43,7 @@ class ProductImage extends StatelessWidget {
         height: double.infinity,
         fit: fit,
         loadingBuilder: (context, child, loadingProgress) {
-          if (loadingProgress == null) {
-            return child;
-          }
+          if (loadingProgress == null) return child;
 
           final expectedBytes = loadingProgress.expectedTotalBytes;
 
@@ -48,7 +54,7 @@ class ProductImage extends StatelessWidget {
           return Center(child: CircularProgressIndicator(value: progress));
         },
         errorBuilder: (context, error, stackTrace) {
-          return _buildFallback();
+          return _buildFallback(backgroundColor, iconColor);
         },
       ),
     );

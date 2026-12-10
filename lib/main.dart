@@ -35,9 +35,14 @@ class GadgetKuApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settingsProvider = context.watch<SettingsProvider>();
+
     return MaterialApp(
       title: 'GadgetKu 2010',
       debugShowCheckedModeBanner: false,
+      themeMode: settingsProvider.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+
+      // Tema terang untuk aplikasi
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
@@ -59,6 +64,30 @@ class GadgetKuApp extends StatelessWidget {
           ),
         ),
       ),
+
+      // Tema gelap untuk aplikasi
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF2563EB),
+          brightness: Brightness.dark,
+        ),
+        scaffoldBackgroundColor: const Color(0xFF0F172A),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF0F172A),
+          foregroundColor: Color(0xFFF8FAFC),
+          elevation: 0,
+          centerTitle: false,
+        ),
+        cardTheme: CardThemeData(
+          color: const Color(0xFF1E293B),
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+      ),
+
       home: const HomePage(),
     );
   }
