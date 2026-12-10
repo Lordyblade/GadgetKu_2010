@@ -14,7 +14,9 @@ Future<void> main() async {
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => FavoriteProvider()),
+        ChangeNotifierProvider(
+          create: (_) => FavoriteProvider()..loadFavorites(),
+        ),
         ChangeNotifierProvider(
           create: (_) => ProductProvider()..loadProducts(),
         ),

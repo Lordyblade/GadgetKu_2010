@@ -18,6 +18,40 @@ class FavoriteDatabase {
     return _database!;
   }
 
+  // Mengambil seluruh ID produk favorit
+  Future<List<int>> getFavoriteIds() async {
+    final db = await database;
+
+    final result = await db.query(
+      'favorites',
+      columns: ['product_id'],
+      orderBy: 'created_at DESC',
+    );
+
+    return result.map((row) => row['product_id'] as int).toList();
+  }
+
+  // Menambahkan produk ke favorit
+  Future<void> addFavorite(int productId) async {
+    final db = await database;
+
+    await db.insert('favorites', {
+      'product_id': productId,
+      'created_at': DateTime.now().toIso8601String(),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  // Menghapus produk dari favorit
+  Future<void> removeFavorite(int productId) async {
+    final db = await database;
+
+    await db.delete(
+      'favorites',
+      where: 'product_id = ?',
+      whereArgs: [productId],
+    );
+  }
+
   // Membuat dan membuka database
   Future<Database> _initDatabase() async {
     final databasePath = await getDatabasesPath();

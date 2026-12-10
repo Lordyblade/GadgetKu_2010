@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:gadgetku_2010/providers/favorite_provider.dart';
 import 'package:gadgetku_2010/providers/product_provider.dart';
 import 'package:gadgetku_2010/widgets/product_image.dart';
+import 'package:gadgetku_2010/pages/favorites_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -47,19 +48,28 @@ class _HomePageState extends State<HomePage> {
             tooltip: 'Pencarian',
           ),
 
-          // Jumlah produk favorit
+          // Tombol menuju halaman Favorit (tampilan tetap seperti semula)
           Padding(
             padding: const EdgeInsets.only(right: 12, left: 4),
             child: Center(
-              child: Badge(
-                label: Text('$favoriteCount'),
-                backgroundColor: const Color(0xFFB71C1C),
-                textColor: Colors.white,
-                isLabelVisible: favoriteCount > 0,
-                child: const Icon(
-                  Icons.favorite,
-                  color: Color(0xFF4A403C),
-                  size: 24,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const FavoritesPage()),
+                  );
+                },
+                child: Badge(
+                  label: Text('$favoriteCount'),
+                  backgroundColor: const Color(0xFFB71C1C),
+                  textColor: Colors.white,
+                  isLabelVisible: favoriteCount > 0,
+                  child: const Icon(
+                    Icons.favorite,
+                    color: Color(0xFF4A403C),
+                    size: 24,
+                  ),
                 ),
               ),
             ),
