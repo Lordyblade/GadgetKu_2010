@@ -570,11 +570,14 @@ class _ProductCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  // Gambar produk
-                  ProductImage(
-                    imageUrl: product.thumbnail,
-                    fallbackIcon: _categoryIcon,
-                    fit: BoxFit.contain,
+                  // Gambar produk dengan Hero Animation
+                  Hero(
+                    tag: 'product-image-${product.id}',
+                    child: ProductImage(
+                      imageUrl: product.thumbnail,
+                      fallbackIcon: _categoryIcon,
+                      fit: BoxFit.contain,
+                    ),
                   ),
 
                   // Tombol favorit
@@ -684,14 +687,17 @@ class _ProductListCard extends StatelessWidget {
         onTap: onTap,
         child: Row(
           children: [
-            // Gambar produk
+            // Gambar produk dengan Hero Animation
             SizedBox(
               width: 116,
               height: 129,
-              child: ProductImage(
-                imageUrl: product.thumbnail,
-                fallbackIcon: _categoryIcon,
-                fit: BoxFit.contain,
+              child: Hero(
+                tag: 'product-image-${product.id}',
+                child: ProductImage(
+                  imageUrl: product.thumbnail,
+                  fallbackIcon: _categoryIcon,
+                  fit: BoxFit.contain,
+                ),
               ),
             ),
 

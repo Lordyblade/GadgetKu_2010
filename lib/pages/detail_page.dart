@@ -37,16 +37,19 @@ class DetailPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Area gambar
+            // Area gambar dengan Hero Animation
             ClipRRect(
               borderRadius: BorderRadius.circular(18),
               child: SizedBox(
                 width: double.infinity,
-                height: 240,
-                child: ProductImage(
-                  imageUrl: product.thumbnail,
-                  fallbackIcon: _categoryIcon,
-                  fit: BoxFit.contain,
+                height: 300,
+                child: Hero(
+                  tag: 'product-image-${product.id}',
+                  child: ProductImage(
+                    imageUrl: product.thumbnail,
+                    fallbackIcon: _categoryIcon,
+                    fit: BoxFit.contain,
+                  ),
                 ),
               ),
             ),
