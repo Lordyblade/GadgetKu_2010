@@ -116,7 +116,39 @@ class FavoritesPage extends StatelessWidget {
               itemBuilder: (context, index) {
                 final product = favoriteProducts[index];
 
-                return _FavoriteProductCard(product: product);
+                return Dismissible(
+                  key: ValueKey(product.id),
+                  direction: DismissDirection.endToStart,
+
+                  // Background ketika kartu digeser ke kiri
+                  background: Container(
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 20),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.error,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Icon(
+                      Icons.delete_outline_rounded,
+                      color: Theme.of(context).colorScheme.onError,
+                      size: 28,
+                    ),
+                  ),
+
+                  // Menghapus produk dari favorit
+                  onDismissed: (direction) {
+                    context.read<FavoriteProvider>().toggleFavorite(product.id);
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('${product.title} dihapus dari favorit'),
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                  },
+
+                  child: _FavoriteProductCard(product: product),
+                );
               },
             );
           },

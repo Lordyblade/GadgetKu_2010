@@ -25,18 +25,35 @@ class FavoriteProvider extends ChangeNotifier {
 
   // Menambah atau menghapus favorit
   Future<void> toggleFavorite(int productId) async {
-    if (_favoriteIds.contains(productId)) {
-      // Hapus dari database
-      await FavoriteDatabase.instance.removeFavorite(productId);
+    final wasFavorite = _favoriteIds.contains(productId);
 
+    // Perbarui tampilan terlebih dahulu
+    if (wasFavorite) {
       _favoriteIds.remove(productId);
     } else {
-      // Simpan ke database
-      await FavoriteDatabase.instance.addFavorite(productId);
-
       _favoriteIds.add(productId);
     }
 
     notifyListeners();
+
+    try {
+      // Sinkronkan perubahan dengan SQLite
+      if (wasFavorite) {
+        await FavoriteDatabase.instance.removeFavorite(productId);
+      } else {
+        await FavoriteDatabase.instance.addFavorite(productId);
+      }
+    } catch (error) {
+      // Kembalikan kondisi sebelumnya jika database gagal
+      if (wasFavorite) {
+        _favoriteIds.add(productId);
+      } else {
+        _favoriteIds.remove(productId);
+      }
+
+      notifyListeners();
+
+      debugPrint('FavoriteProvider error: $error');
+    }
   }
 }
