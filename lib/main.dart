@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gadgetku_2010/pages/home_page.dart';
+import 'package:gadgetku_2010/pages/login_page.dart';
 import 'package:provider/provider.dart';
 import 'package:gadgetku_2010/providers/favorite_provider.dart';
 import 'package:gadgetku_2010/providers/product_provider.dart';
@@ -88,7 +88,7 @@ class GadgetKuApp extends StatelessWidget {
         ),
       ),
 
-      home: const HomePage(),
+      home: const LoginPage(),
     );
   }
 }

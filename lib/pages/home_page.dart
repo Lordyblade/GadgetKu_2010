@@ -8,15 +8,20 @@ import 'package:gadgetku_2010/widgets/product_image.dart';
 import 'package:gadgetku_2010/pages/favorites_page.dart';
 import 'package:gadgetku_2010/providers/settings_provider.dart';
 import 'package:gadgetku_2010/pages/settings_page.dart';
+import 'package:gadgetku_2010/pages/profile_page.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  final String userEmail;
+
+  const HomePage({super.key, this.userEmail = ''});
 
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
+  late String _displayName;
+
   final TextEditingController _searchController = TextEditingController();
 
   final FocusNode _searchFocusNode = FocusNode();
@@ -28,6 +33,33 @@ class _HomePageState extends State<HomePage> {
     _searchController.dispose();
     _searchFocusNode.dispose();
     super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _displayName = _getNameFromEmail(widget.userEmail);
+  }
+
+  String _getNameFromEmail(String email) {
+    final username = email.split('@').first.trim();
+
+    if (username.isEmpty) {
+      return 'Pengguna GadgetKu';
+    }
+
+    final words = username
+        .replaceAll(RegExp(r'[._-]+'), ' ')
+        .split(RegExp(r'\s+'));
+
+    return words
+        .map((word) {
+          if (word.isEmpty) return '';
+
+          return '${word[0].toUpperCase()}'
+              '${word.substring(1).toLowerCase()}';
+        })
+        .join(' ');
   }
 
   @override
@@ -120,6 +152,28 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ),
+          ),
+
+          // Tombol menuju halaman Profil
+          IconButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ProfilePage(
+                    userEmail: widget.userEmail,
+                    displayName: _displayName,
+                    onDisplayNameChanged: (newName) {
+                      setState(() {
+                        _displayName = newName;
+                      });
+                    },
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.account_circle_outlined),
+            tooltip: 'Profil Saya',
           ),
         ],
       ),
