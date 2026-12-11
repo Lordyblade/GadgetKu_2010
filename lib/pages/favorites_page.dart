@@ -6,18 +6,40 @@ import 'package:gadgetku_2010/providers/favorite_provider.dart';
 import 'package:gadgetku_2010/providers/product_provider.dart';
 import 'package:gadgetku_2010/widgets/product_image.dart';
 
-class FavoritesPage extends StatelessWidget {
+enum FavoriteSortOption { newest, nameAZ }
+
+class FavoritesPage extends StatefulWidget {
   const FavoritesPage({super.key});
+
+  @override
+  State<FavoritesPage> createState() => _FavoritesPageState();
+}
+
+class _FavoritesPageState extends State<FavoritesPage> {
+  FavoriteSortOption _sortOption = FavoriteSortOption.newest;
 
   @override
   Widget build(BuildContext context) {
     final favoriteProvider = context.watch<FavoriteProvider>();
     final productProvider = context.watch<ProductProvider>();
 
-    // Mengambil produk yang ID-nya tersimpan di SQLite.
-    final favoriteProducts = productProvider.products
-        .where((product) => favoriteProvider.isFavorite(product.id))
+    // Menghubungkan ID favorit dengan data produk.
+    final productsById = {
+      for (final product in productProvider.products) product.id: product,
+    };
+
+    // Mengambil produk berdasarkan urutan penyimpanan SQLite.
+    final favoriteProducts = favoriteProvider.favoriteOrder
+        .map((id) => productsById[id])
+        .whereType<Product>()
         .toList();
+
+    // Mengurutkan berdasarkan nama jika dipilih.
+    if (_sortOption == FavoriteSortOption.nameAZ) {
+      favoriteProducts.sort(
+        (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -25,6 +47,40 @@ class FavoritesPage extends StatelessWidget {
           'Favorit Saya',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
+        actions: [
+          PopupMenuButton<FavoriteSortOption>(
+            tooltip: 'Urutkan produk favorit',
+            icon: const Icon(Icons.sort),
+            onSelected: (option) {
+              setState(() {
+                _sortOption = option;
+              });
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: FavoriteSortOption.newest,
+                child: Row(
+                  children: [
+                    const Expanded(child: Text('Terbaru Disimpan')),
+                    if (_sortOption == FavoriteSortOption.newest)
+                      const Icon(Icons.check, size: 18),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: FavoriteSortOption.nameAZ,
+                child: Row(
+                  children: [
+                    const Expanded(child: Text('Nama A–Z')),
+                    if (_sortOption == FavoriteSortOption.nameAZ)
+                      const Icon(Icons.check, size: 18),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: SafeArea(
         child: Builder(
@@ -193,8 +249,8 @@ class _FavoriteProductCard extends StatelessWidget {
           children: [
             // Gambar produk
             SizedBox(
-              width: 96,
-              height: 112,
+              width: 85,
+              height: 125,
               child: ProductImage(
                 imageUrl: product.thumbnail,
                 fallbackIcon: _categoryIcon,
