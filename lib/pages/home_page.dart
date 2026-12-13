@@ -47,12 +47,23 @@ class _HomePageState extends State<HomePage> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'GadgetKu',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        actions: [
+     appBar: AppBar(
+      title: Row(
+        children: [
+          Image.asset(
+            'assets/images/logo_gadgetku.png',
+            width: 38,
+            height: 38,
+            fit: BoxFit.contain,
+          ),
+          const SizedBox(width: 10),
+          const Text(
+            'GadgetKu',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+      actions: [
           // Tombol ubah tampilan Grid/List
           IconButton(
             onPressed: () {
@@ -147,8 +158,8 @@ class _HomePageState extends State<HomePage> {
                     Text(
                       'Explore Your Gadgets',
                       style: TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w500,
                         color: colorScheme.onPrimaryContainer,
                       ),
                     ),
@@ -172,7 +183,7 @@ class _HomePageState extends State<HomePage> {
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
                   'Jelajahi Produk',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
                 ),
               ),
             ),

@@ -112,22 +112,15 @@ class _LoginPageState extends State<LoginPage> {
                   children: [
                     // Logo aplikasi
                     Center(
-                      child: Container(
-                        width: 88,
-                        height: 88,
-                        decoration: BoxDecoration(
-                          color: colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                        child: Icon(
-                          Icons.devices_rounded,
-                          size: 48,
-                          color: colorScheme.primary,
-                        ),
+                      child: Image.asset(
+                        'assets/images/logo_gadgetku.png',
+                        width: 150,
+                        height: 150,
+                        fit: BoxFit.contain,
                       ),
                     ),
 
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 8),
 
                     Text(
                       'Selamat Datang!',

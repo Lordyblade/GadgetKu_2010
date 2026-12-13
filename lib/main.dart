@@ -52,6 +52,7 @@ class GadgetKuApp extends StatelessWidget {
       // Tema terang untuk aplikasi
       theme: ThemeData(
         useMaterial3: true,
+        fontFamily: 'Poppins',
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF2563EB),
           brightness: Brightness.light,
@@ -75,6 +76,7 @@ class GadgetKuApp extends StatelessWidget {
       // Tema gelap untuk aplikasi
       darkTheme: ThemeData(
         useMaterial3: true,
+        fontFamily: 'Poppins',
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF2563EB),
           brightness: Brightness.dark,

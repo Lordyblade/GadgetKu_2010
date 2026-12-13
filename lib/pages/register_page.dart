@@ -112,13 +112,17 @@ class _RegisterPageState extends State<RegisterPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(
-                      Icons.person_add_alt_1_rounded,
-                      size: 64,
-                      color: colorScheme.primary,
+                    // Logo aplikasi
+                    Center(
+                      child: Image.asset(
+                        'assets/images/logo_gadgetku.png',
+                        width: 150,
+                        height: 150,
+                        fit: BoxFit.contain,
+                      ),
                     ),
 
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 8),
 
                     Text(
                       'Bergabung dengan GadgetKu',

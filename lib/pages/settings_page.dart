@@ -195,7 +195,7 @@ class SettingsPage extends StatelessWidget {
 
             // Tentang aplikasi
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 16, 12, 4),
+              padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
               child: Text(
                 'TENTANG APLIKASI',
                 style: TextStyle(
@@ -208,7 +208,12 @@ class SettingsPage extends StatelessWidget {
             ),
 
             ListTile(
-              leading: const Icon(Icons.devices_rounded),
+               leading: Image.asset(
+                'assets/images/logo_gadgetku.png',
+                width: 32,
+                height: 32,
+                fit: BoxFit.contain,
+              ),
               title: const Text(
                 'GadgetKu 2010',
                 style: TextStyle(fontWeight: FontWeight.w500),
