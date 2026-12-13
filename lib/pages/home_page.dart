@@ -8,8 +8,7 @@ import 'package:gadgetku_2010/widgets/product_image.dart';
 import 'package:gadgetku_2010/pages/favorites_page.dart';
 import 'package:gadgetku_2010/providers/settings_provider.dart';
 import 'package:gadgetku_2010/pages/settings_page.dart';
-import 'package:gadgetku_2010/pages/profile_page.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+
 
 class HomePage extends StatefulWidget {
   final String userEmail;
@@ -21,7 +20,6 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  late String _displayName;
 
   final TextEditingController _searchController = TextEditingController();
 
@@ -35,18 +33,6 @@ class _HomePageState extends State<HomePage> {
     _searchFocusNode.dispose();
     super.dispose();
   }
-
-  @override
-  void initState() {
-    super.initState();
-
-    final user = FirebaseAuth.instance.currentUser;
-
-    _displayName = user?.displayName?.trim().isNotEmpty == true
-        ? user!.displayName!.trim()
-        : 'Pengguna GadgetKu';
-  }
-
 
   @override
   Widget build(BuildContext context) {
@@ -105,18 +91,6 @@ class _HomePageState extends State<HomePage> {
             tooltip: _isSearchVisible ? 'Tutup Pencarian' : 'Pencarian',
           ),
 
-          // Tombol Pengaturan
-          IconButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const SettingsPage()),
-              );
-            },
-            icon: const Icon(Icons.settings_rounded),
-            tooltip: 'Pengaturan',
-          ),
-
           // Tombol menuju halaman Favorit
           Padding(
             padding: const EdgeInsets.only(right: 12, left: 4),
@@ -140,21 +114,16 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
 
-          // Tombol menuju halaman Profil
+          // Tombol Pengaturan
           IconButton(
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => ProfilePage(
-                    userEmail: widget.userEmail,
-                    displayName: _displayName,
-                  ),
-                ),
+                MaterialPageRoute(builder: (_) => const SettingsPage()),
               );
             },
-            icon: const Icon(Icons.account_circle_outlined),
-            tooltip: 'Profil Saya',
+            icon: const Icon(Icons.settings_rounded),
+            tooltip: 'Pengaturan',
           ),
         ],
       ),
