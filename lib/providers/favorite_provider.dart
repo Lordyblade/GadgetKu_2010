@@ -94,4 +94,31 @@ class FavoriteProvider extends ChangeNotifier {
       debugPrint('FavoriteProvider error: $error');
     }
   }
+
+    // Menghapus semua favorit akun yang sedang login
+  Future<void> removeAllFavorites() async {
+    final userId = _currentUserId;
+
+    if (userId == null || _favoriteIds.isEmpty) return;
+
+    final previousIds = List<int>.from(_favoriteOrder);
+
+    _favoriteIds.clear();
+    _favoriteOrder.clear();
+
+    notifyListeners();
+
+    try {
+      await FavoriteDatabase.instance.removeAllFavorites(userId);
+    } catch (error) {
+      _favoriteIds.addAll(previousIds);
+      _favoriteOrder.addAll(previousIds);
+
+      notifyListeners();
+
+      debugPrint('Remove all favorites error: $error');
+
+      rethrow;
+    }
+  }
 }

@@ -60,6 +60,17 @@ class FavoriteDatabase {
     );
   }
 
+   // Menghapus semua produk favorit dari akun tertentu
+  Future<void> removeAllFavorites(String userId) async {
+    final db = await database;
+
+    await db.delete(
+      'favorites',
+      where: 'user_id = ?',
+      whereArgs: [userId],
+    );
+  }
+
   // Memindahkan data favorit lama ke akun pertama yang login
   Future<void> claimLegacyFavorites(String userId) async {
     final db = await database;

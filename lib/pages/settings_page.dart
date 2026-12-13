@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 import 'package:gadgetku_2010/providers/settings_provider.dart';
 import 'package:gadgetku_2010/services/auth_service.dart';
+import 'package:gadgetku_2010/providers/favorite_provider.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -167,9 +168,34 @@ class SettingsPage extends StatelessWidget {
 
             const Divider(height: 1),
 
+            // Pengelolaan favorit
+            Padding(
+              padding: const EdgeInsets.fromLTRB(2, 2, 2, 2),
+            ),
+
+            ListTile(
+              leading: Icon(
+                Icons.delete_sweep_outlined,
+                color: colorScheme.error,
+              ),
+              title: Text(
+                'Hapus Semua Favorit',
+                style: TextStyle(
+                  color: colorScheme.error,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              subtitle: const Text(
+                'Menghapus seluruh produk dari daftar favorit',
+              ),
+              onTap: () => _deleteAllFavorites(context),
+            ),
+
+            const Divider(height: 1),
+
             // Tentang aplikasi
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+              padding: const EdgeInsets.fromLTRB(12, 16, 12, 4),
               child: Text(
                 'TENTANG APLIKASI',
                 style: TextStyle(
@@ -214,4 +240,67 @@ class SettingsPage extends StatelessWidget {
       ),
     );
   }
+
+    Future<void> _deleteAllFavorites(BuildContext context) async {
+    final favoriteProvider = context.read<FavoriteProvider>();
+
+    if (favoriteProvider.favoriteCount == 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Belum ada produk favorit untuk dihapus.'),
+        ),
+      );
+      return;
+    }
+
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Hapus Semua Favorit?'),
+          content: Text(
+            'Apakah kamu yakin ingin menghapus '
+            '${favoriteProvider.favoriteCount} produk dari daftar favorit? '
+            'Tindakan ini tidak dapat dibatalkan.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.error,
+              ),
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Hapus Semua'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldDelete != true || !context.mounted) return;
+
+    try {
+      await favoriteProvider.removeAllFavorites();
+
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Semua produk favorit berhasil dihapus.'),
+        ),
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Gagal menghapus semua favorit. Silakan coba lagi.'),
+        ),
+      );
+    }
+  }
+
 }
