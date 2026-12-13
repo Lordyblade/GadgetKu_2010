@@ -16,7 +16,8 @@ class DetailPage extends StatelessWidget {
     return Scaffold(
       // AppBar dengan tombol favorit
       appBar: AppBar(
-        title: const Text('Detail Produk'),
+        title: const Text('Detail Produk', style: TextStyle(fontWeight: FontWeight.bold)
+        ),
         actions: [
           IconButton(
             tooltip: isFavorite ? 'Hapus dari favorit' : 'Tambah ke favorit',
@@ -60,8 +61,7 @@ class DetailPage extends StatelessWidget {
             Text(
               product.category.toUpperCase(),
               style: const TextStyle(
-                color: Color(0xFF64748B),
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500
               ),
             ),
 
@@ -81,7 +81,7 @@ class DetailPage extends StatelessWidget {
                 if (product.brand != null) ...[
                   Text(
                     product.brand!,
-                    style: const TextStyle(color: Colors.blueGrey),
+                    style: const TextStyle(fontSize: 15)
                   ),
                   const SizedBox(width: 12),
                 ],
@@ -114,7 +114,7 @@ class DetailPage extends StatelessWidget {
 
             Text(
               product.description,
-              style: const TextStyle(color: Color(0xFF475569), height: 1.6),
+              style: const TextStyle(height: 1.6),
             ),
 
             const SizedBox(height: 24),
@@ -127,29 +127,12 @@ class DetailPage extends StatelessWidget {
             const SizedBox(height: 12),
 
             _DetailInfo(label: 'Kategori', value: product.category),
-            _DetailInfo(
-              label: 'Merek',
-              value: product.brand ?? 'Tidak tersedia',
-            ),
-            _DetailInfo(
-              label: 'Rating',
-              value: product.rating.toStringAsFixed(1),
-            ),
-            _DetailInfo(
-              label: 'Stok simulasi',
-              value: product.stock.toString(),
-            ),
-            _DetailInfo(
-              label: 'Diskon',
-              value: '${product.discountPercentage.toStringAsFixed(2)}%',
-            ),
+            _DetailInfo(label: 'Merek', value: product.brand ?? 'Tidak tersedia',),
+            _DetailInfo(label: 'Rating', value: product.rating.toStringAsFixed(1),),
+            _DetailInfo(label: 'Stok',value: product.stock.toString(),),
+            _DetailInfo(label: 'Diskon',value: '${product.discountPercentage.toStringAsFixed(2)}%',),
 
             const SizedBox(height: 16),
-
-            const Text(
-              'Informasi harga dan stok merupakan data demonstrasi.',
-              style: TextStyle(color: Colors.blueGrey, fontSize: 12),
-            ),
           ],
         ),
       ),
@@ -186,7 +169,7 @@ class _DetailInfo extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(color: Color(0xFF64748B)),
+              style: const TextStyle(fontSize:16),
             ),
           ),
           const SizedBox(width: 16),
@@ -194,7 +177,7 @@ class _DetailInfo extends StatelessWidget {
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+              style: const TextStyle(fontWeight: FontWeight.w500),
             ),
           ),
         ],

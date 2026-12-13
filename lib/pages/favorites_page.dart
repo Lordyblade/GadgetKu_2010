@@ -134,16 +134,15 @@ class _FavoritesPageState extends State<FavoritesPage> {
             if (favoriteProducts.isEmpty) {
               return Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(30),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(
                         Icons.favorite_border_rounded,
-                        size: 72,
-                        color: Colors.blueGrey,
+                        size: 80
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 24),
                       const Text(
                         'Belum Ada Produk Favorit',
                         style: TextStyle(
@@ -156,7 +155,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
                         'Tambahkan produk ke favorit untuk '
                         'melihatnya di halaman ini.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.blueGrey),
+                        style: TextStyle(fontSize:14)
                       ),
                     ],
                   ),
@@ -250,7 +249,7 @@ class _FavoriteProductCard extends StatelessWidget {
             // Gambar produk
             SizedBox(
               width: 85,
-              height: 125,
+              height: 130,
               child: ProductImage(
                 imageUrl: product.thumbnail,
                 fallbackIcon: _categoryIcon,
@@ -274,8 +273,7 @@ class _FavoriteProductCard extends StatelessWidget {
                       product.category.toUpperCase(),
                       style: const TextStyle(
                         fontSize: 10,
-                        color: Color(0xFF64748B),
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500
                       ),
                     ),
                     const SizedBox(height: 5),
@@ -285,7 +283,7 @@ class _FavoriteProductCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
                     ),

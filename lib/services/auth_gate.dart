@@ -45,9 +45,15 @@ class _AuthGateState extends State<AuthGate> {
       builder: (context, snapshot) {
         // Menunggu Firebase memeriksa status login.
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
+          return Scaffold(
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             body: Center(
-              child: CircularProgressIndicator(),
+              child: Image.asset(
+                'assets/images/logo_gadgetku.png',
+                width: 150,
+                height: 150,
+                fit: BoxFit.contain,
+              ),
             ),
           );
         }

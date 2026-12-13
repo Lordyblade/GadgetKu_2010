@@ -59,7 +59,7 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(width: 10),
           const Text(
             'GadgetKu',
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: TextStyle(fontWeight: FontWeight.w700),
           ),
         ],
       ),
@@ -146,7 +146,7 @@ class _HomePageState extends State<HomePage> {
             SliverToBoxAdapter(
               child: Container(
                 width: double.infinity,
-                margin: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+                margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: colorScheme.primaryContainer,
@@ -177,21 +177,11 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
 
-            // Judul katalog
-            const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  'Jelajahi Produk',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
-                ),
-              ),
-            ),
-
+          
             // Pencarian, kategori, dan sorting
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -639,9 +629,8 @@ class _ProductCard extends StatelessWidget {
                   Text(
                     product.category.toUpperCase(),
                     style: const TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFF64748B),
-                      fontWeight: FontWeight.w600,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 5),
@@ -744,8 +733,7 @@ class _ProductListCard extends StatelessWidget {
                       product.category.toUpperCase(),
                       style: const TextStyle(
                         fontSize: 10,
-                        color: Color(0xFF64748B),
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w500
                       ),
                     ),
                     const SizedBox(height: 5),
