@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:gadgetku_2010/pages/home_page.dart';
 import 'package:gadgetku_2010/pages/register_page.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:gadgetku_2010/services/auth_service.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -14,7 +15,10 @@ class _LoginPageState extends State<LoginPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
+  final AuthService _authService = AuthService();
+
   bool _isPasswordObscured = true;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -23,16 +27,72 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  void _login() {
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> _login() async {
+  if (!_formKey.currentState!.validate()) return;
 
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => HomePage(userEmail: _emailController.text.trim()),
+  setState(() {
+    _isLoading = true;
+  });
+
+  try {
+    await _authService.login(
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+    );
+
+    // AuthGate akan mendeteksi perubahan status login
+    // dan otomatis menampilkan HomePage.
+
+  } on FirebaseAuthException catch (e) {
+    String message;
+
+    switch (e.code) {
+      case 'invalid-credential':
+        message = 'Email atau password salah.';
+        break;
+      case 'user-not-found':
+        message = 'Akun dengan email tersebut tidak ditemukan.';
+        break;
+      case 'wrong-password':
+        message = 'Password yang kamu masukkan salah.';
+        break;
+      case 'invalid-email':
+        message = 'Format email tidak valid.';
+        break;
+      case 'user-disabled':
+        message = 'Akun ini telah dinonaktifkan.';
+        break;
+      case 'too-many-requests':
+        message = 'Terlalu banyak percobaan. Coba lagi nanti.';
+        break;
+      case 'network-request-failed':
+        message = 'Periksa koneksi internet kamu.';
+        break;
+      default:
+        message = 'Login gagal. Silakan coba lagi.';
+    }
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Terjadi kesalahan. Silakan coba lagi.'),
       ),
     );
+  } finally {
+    if (mounted) {
+      setState(() {
+        _isLoading = false;
+      });
+    }
   }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -156,14 +216,22 @@ class _LoginPageState extends State<LoginPage> {
                     SizedBox(
                       height: 50,
                       child: FilledButton(
-                        onPressed: _login,
-                        child: const Text(
-                          'Masuk',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                        onPressed: _isLoading ? null : _login,
+                        child: _isLoading
+                          ? const SizedBox(
+                              height: 22,
+                              width: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : const Text(
+                              'Masuk',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
                           ),
-                        ),
                       ),
                     ),
 
@@ -175,7 +243,7 @@ class _LoginPageState extends State<LoginPage> {
                       children: [
                         const Text('Belum punya akun?'),
                         TextButton(
-                          onPressed: () {
+                          onPressed: _isLoading ? null :() {
                             Navigator.push(
                               context,
                               MaterialPageRoute(

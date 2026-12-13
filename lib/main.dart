@@ -1,22 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:gadgetku_2010/pages/login_page.dart';
 import 'package:provider/provider.dart';
 import 'package:gadgetku_2010/providers/favorite_provider.dart';
 import 'package:gadgetku_2010/providers/product_provider.dart';
 import 'package:gadgetku_2010/database/favorite_database.dart';
 import 'package:gadgetku_2010/providers/settings_provider.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+import 'package:gadgetku_2010/services/auth_gate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+    // Inisialisasi Firebase
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   // Inisialisasi database SQLite
   await FavoriteDatabase.instance.database;
+  
 
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (_) => FavoriteProvider()..loadFavorites(),
+        ChangeNotifierProvider(create: (_) => FavoriteProvider(),
         ),
         ChangeNotifierProvider(
           create: (_) => ProductProvider()..loadProducts(),
@@ -88,7 +95,7 @@ class GadgetKuApp extends StatelessWidget {
         ),
       ),
 
-      home: const LoginPage(),
+      home: const AuthGate(),
     );
   }
 }

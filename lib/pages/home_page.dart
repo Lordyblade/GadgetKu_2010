@@ -9,6 +9,7 @@ import 'package:gadgetku_2010/pages/favorites_page.dart';
 import 'package:gadgetku_2010/providers/settings_provider.dart';
 import 'package:gadgetku_2010/pages/settings_page.dart';
 import 'package:gadgetku_2010/pages/profile_page.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class HomePage extends StatefulWidget {
   final String userEmail;
@@ -38,29 +39,14 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    _displayName = _getNameFromEmail(widget.userEmail);
+
+    final user = FirebaseAuth.instance.currentUser;
+
+    _displayName = user?.displayName?.trim().isNotEmpty == true
+        ? user!.displayName!.trim()
+        : 'Pengguna GadgetKu';
   }
 
-  String _getNameFromEmail(String email) {
-    final username = email.split('@').first.trim();
-
-    if (username.isEmpty) {
-      return 'Pengguna GadgetKu';
-    }
-
-    final words = username
-        .replaceAll(RegExp(r'[._-]+'), ' ')
-        .split(RegExp(r'\s+'));
-
-    return words
-        .map((word) {
-          if (word.isEmpty) return '';
-
-          return '${word[0].toUpperCase()}'
-              '${word.substring(1).toLowerCase()}';
-        })
-        .join(' ');
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -163,11 +149,6 @@ class _HomePageState extends State<HomePage> {
                   builder: (_) => ProfilePage(
                     userEmail: widget.userEmail,
                     displayName: _displayName,
-                    onDisplayNameChanged: (newName) {
-                      setState(() {
-                        _displayName = newName;
-                      });
-                    },
                   ),
                 ),
               );

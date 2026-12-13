@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "848591056329",
+    "project_id": "gadgetku-2010",
+    "storage_bucket": "gadgetku-2010.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:848591056329:android:4daf246c745bc9eca38c18",
+        "android_client_info": {
+          "package_name": "dev.appmob.ibra.gadgetku_2010"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDxFP8NzcP2cjoOuoeXLUIBWbVIBAau9fo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
